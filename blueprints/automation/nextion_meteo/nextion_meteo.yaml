@@ -6,8 +6,9 @@ blueprint:
     pluie dans l'heure, prévisions sur 9 jours et 8 heures.
 
 
-    Prévu pour l'intégration **Météo-France**, mais l'entité météo peut venir
-    d'une autre intégration (les alertes et la pluie dans l'heure restent alors vides).
+    Prévu pour l'intégration **Météo-France**. **Vigie** (mon projet personnel, au
+    choix) donne aussi la vigilance et la pluie dans l'heure. L'entité météo peut
+    venir d'une autre intégration : ces deux parties restent alors vides.
 
 
     L'écran est mis à jour à chaque changement de la météo, toutes les 5 minutes,
@@ -43,29 +44,39 @@ blueprint:
       input:
         meteo:
           name: Entité météo
-          description: La ville à afficher (ex. `weather.paris` de Météo-France).
+          description: La ville à afficher (ex. `weather.paris`), de Météo-France, de Vigie ou d'une autre intégration.
           selector:
             entity:
               filter:
                 - domain: weather
         alertes:
           name: Vigilance du département (facultatif)
-          description: Capteur « Weather alert » de Météo-France (ex. `sensor.75_weather_alert`).
+          description: >-
+            Météo-France : capteur « Alerte météo » (« Weather alert » sur une installation
+            d'avant Home Assistant 2026.12). Vigie : capteur « Vigilance météo ».
           default: []
           selector:
             entity:
               filter:
                 - domain: sensor
                   integration: meteo_france
+                - domain: sensor
+                  integration: vigie
+                  device_class: enum
         prochaine_pluie:
           name: Pluie dans l'heure (facultatif)
-          description: Capteur « Next rain » de Météo-France (ex. `sensor.paris_next_rain`).
+          description: >-
+            Météo-France : capteur « Prochaine pluie » (« Next rain » sur une installation
+            d'avant Home Assistant 2026.12). Vigie : capteur « Prochaine pluie ».
           default: []
           selector:
             entity:
               filter:
                 - domain: sensor
                   integration: meteo_france
+                - domain: sensor
+                  integration: vigie
+                  device_class: timestamp
     probabilites_section:
       name: Probabilités (facultatif)
       icon: mdi:snowflake-alert
@@ -94,6 +105,7 @@ blueprint:
                 - domain: sensor
         indice_uv:
           name: Indice UV
+          description: Laissé vide, c'est celui de l'entité météo, si elle le donne (Vigie le donne).
           default: []
           selector:
             entity:
@@ -178,16 +190,22 @@ actions:
       gel: "{{ states(proba_gel) | float(-1) if proba_gel else -1 }}"
       neige: "{{ states(proba_neige) | float(-1) if proba_neige else -1 }}"
       pluie: "{{ states(proba_pluie) | float(-1) if proba_pluie else -1 }}"
-      uv: "{{ states(indice_uv) | float(-1) if indice_uv else -1 }}"
+      uv: "{{ (states(indice_uv) if indice_uv else state_attr(meteo, 'uv_index')) | float(-1) }}"
 
-  # Vigilance et minutes avant la prochaine pluie
+  # Vigilance et minutes avant la prochaine pluie. L'écran ne connaît que Vert,
+  # Jaune, Orange et Rouge : ce sont les états de Météo-France avant Home
+  # Assistant 2026.12. Depuis (et chez Vigie), l'état est green, yellow, orange ou
+  # red. Les deux sont lus ici, sans reflasher l'écran.
   - action: "esphome.{{ nom }}_maj_alerte_meteo_france"
     data:
       minutes_prochaine_pluie: >-
         {%- set debut = states(prochaine_pluie) | as_timestamp(0) if prochaine_pluie else 0 -%}
         {%- set minutes = ((debut - now().timestamp()) / 60) | int(0) if debut else 0 -%}
         {{ [minutes, 0] | max }}
-      globale: "{{ states(alertes) if alertes and has_value(alertes) else 'Inconnu' }}"
+      globale: >-
+        {{ {'green': 'Vert', 'yellow': 'Jaune', 'orange': 'Orange', 'red': 'Rouge',
+            'vert': 'Vert', 'jaune': 'Jaune', 'rouge': 'Rouge'}.get(states(alertes) | lower, 'Inconnu')
+           if alertes else 'Inconnu' }}
       vent: "{{ state_attr(alertes, 'Vent violent') or 'Vert' if alertes else 'Vert' }}"
       inondation: "{{ state_attr(alertes, 'Inondation') or 'Vert' if alertes else 'Vert' }}"
       orages: "{{ state_attr(alertes, 'Orages') or 'Vert' if alertes else 'Vert' }}"
@@ -231,7 +249,7 @@ actions:
         - action: "esphome.{{ nom }}_maj_previsions_jours"
           data:
             jour: "{{ repeat.item }}"
-            condition: "{{ liste_jours[repeat.item].condition | default('unknown') }}"
+            condition: "{{ liste_jours[repeat.item].condition | default('unknown', true) }}"
             tmin: "{{ liste_jours[repeat.item].templow | default(0) | float(0) }}"
             tmax: "{{ liste_jours[repeat.item].temperature | default(0) | float(0) }}"
 
@@ -252,6 +270,6 @@ actions:
           data:
             heure_index: "{{ repeat.item }}"
             heure_texte: "{{ (liste_heures[repeat.item].datetime | as_datetime | as_local).strftime('%H:00') }}"
-            condition: "{{ liste_heures[repeat.item].condition | default('unknown') }}"
+            condition: "{{ liste_heures[repeat.item].condition | default('unknown', true) }}"
             temp: "{{ liste_heures[repeat.item].temperature | default(0) | float(0) }}"
             pluvio: "{{ liste_heures[repeat.item].precipitation | default(0) | float(0) }}"
