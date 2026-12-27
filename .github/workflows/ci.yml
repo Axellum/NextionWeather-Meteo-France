@@ -1,6 +1,7 @@
 # Vérifications de chaque PR et de main :
 # - yaml : syntaxe des YAML du firmware et du blueprint (yamllint) ;
-# - blueprint : entrées déclarées/utilisées, contrat avec le firmware ;
+# - blueprint : entrées déclarées/utilisées, contrat avec le firmware, capteurs
+#   de Météo-France et de Vigie ;
 # - esphome : le firmware se compile vraiment (secrets factices).
 name: CI
 
@@ -35,8 +36,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pyyaml==6.0.2
+      - run: pip install pyyaml==6.0.2 jinja2==3.1.6 pytest==8.4.2
       - run: python tools/verifier_blueprint.py
+      - run: python -m pytest tests -q
 
   esphome:
     runs-on: ubuntu-latest

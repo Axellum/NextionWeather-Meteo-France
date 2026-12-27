@@ -1,6 +1,6 @@
 # Nextion Weather — Météo-France ☀️🌧️
 
-> **Projet terminé (version finale 1.0.0, 01/11/2026).** Je suis passé aux écrans LVGL de mon projet [M5-Tab5-ESPHome-LVGL](https://github.com/Axellum/M5-Tab5-ESPHome-LVGL). Ce dépôt reste en ligne tel quel. Il marche chez moi, mais je n'y ajouterai plus rien.
+> **Projet terminé (version finale 1.0.0, 01/11/2026).** Je suis passé aux écrans LVGL de mon projet [M5-Tab5-ESPHome-LVGL](https://github.com/Axellum/M5-Tab5-ESPHome-LVGL). Ce dépôt reste en ligne tel quel. Il marche chez moi, mais je n'y ajoute plus rien, sauf de quoi suivre Home Assistant.
 
 Un petit écran Nextion qui affiche la météo de Météo-France : temps actuel, vigilance du département, pluie dans l'heure, prévisions sur 9 jours et heure par heure. Un ESP32 le pilote, Home Assistant lui envoie les données.
 
@@ -40,12 +40,34 @@ C'est l'écran météo de mon salon, partagé au cas où il servirait à quelqu'
 2. Dans ESPHome, créez un appareil avec [`esphome/nextion-meteo.yaml`](esphome/nextion-meteo.yaml) et [`esphome/nextion_meteo.h`](esphome/nextion_meteo.h), à mettre dans le même dossier.
    - Mettez `wifi_ssid`, `wifi_password` et `api_encryption_key` dans vos secrets. La mise à jour par le Wi-Fi est chiffrée avec la même clé.
    - Flashez, puis ajoutez l'appareil dans Home Assistant.
-3. Installez l'intégration officielle **Météo-France** dans Home Assistant.
+3. Installez l'intégration officielle **Météo-France** dans Home Assistant, ou [Vigie](#météo-france-ou-vigie), au choix.
 4. Importez le blueprint : [![Importer le blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FAxellum%2FNextionWeather-Meteo-France%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fnextion_meteo%2Fnextion_meteo.yaml)
    - Créez une automatisation avec, puis choisissez l'écran, la ville, et si vous voulez la vigilance, la pluie dans l'heure et les probabilités.
    - Changer de ville se fait dans l'automatisation, sans recompiler.
 
 Le fichier `NextionWeather 2.8.tft` est aussi là pour le Nextion 2,8" (320×240), mais je ne l'ai pas essayé avec ce firmware.
+
+## Météo-France ou Vigie
+
+L'écran a été fait pour l'intégration **Météo-France**, qui reste le choix simple : elle est fournie avec Home Assistant.
+
+[**Vigie**](https://github.com/Axellum/vigie-api) est mon service météo, avec [sa propre intégration](https://github.com/Axellum/vigie-api/blob/main/docs/install-home-assistant.fr.md) (Home Assistant 2026.10 ou plus récent). Elle donne la vigilance et la pluie dans l'heure sous la même forme que Météo-France, donc le même blueprint marche, sans reflasher l'écran :
+
+| Dans le blueprint | Météo-France | Vigie |
+|---|---|---|
+| Entité météo | votre ville | l'entité météo du lieu |
+| Vigilance | « Alerte météo » (ou « Weather alert ») | « Vigilance météo » |
+| Pluie dans l'heure | « Prochaine pluie » (ou « Next rain ») | « Prochaine pluie » |
+| Indice UV | capteur à choisir | rien à choisir, il est lu dans l'entité météo |
+| Risques de gel, de neige, de pluie | capteurs à choisir | pas de capteur, les icônes ne changent pas |
+
+Ce que Vigie apporte ici : un point précis sur la carte au lieu d'une ville, et des données hors de France métropolitaine. À l'étranger, la pluie dans l'heure vient d'un modèle, pas d'un radar. Outre-mer, elle n'est pas donnée : l'écran reste alors comme par temps sec, même s'il pleut.
+
+Ses limites : c'est un projet personnel, sur mon serveur personnel, partagé au cas où. Il peut être lent, en panne ou s'arrêter un jour, et ce n'est pas un service d'alerte officiel. Dans le doute, prenez Météo-France.
+
+Depuis Home Assistant 2026.12, l'intégration Météo-France écrit la couleur de la vigilance en anglais (`green`, `yellow`…). Le blueprint lit les deux écritures : si vous l'aviez déjà, réimportez-le (Paramètres → Automatisations et scènes → Blueprints → ⋮ → Réimporter le blueprint), sinon la couleur globale reste « inconnue ». Il n'y a rien à reflasher.
+
+Essayé le 27/12/2026 avec les deux intégrations, dans un Home Assistant 2026.12.3 neuf et avec un faux écran. Pas essayé sur le vrai Nextion.
 
 ## Comment ça marche
 
@@ -76,6 +98,7 @@ Le projet a eu quatre architectures. Seule celle-ci (la V2, « Service Push ») 
 
 ## Mises en garde
 
+- Le 27/12/2026 : le blueprint lit la vigilance de Home Assistant 2026.12 et accepte Vigie comme autre source. Le firmware ne change pas.
 - Le 01/11/2026 : nettoyage du dépôt avec Claude. La V2 a désormais un blueprint et un firmware sans entité Home Assistant. Elle est testée tous les jours chez moi sur un Nextion 3,5".
 - Le 09/03/2026: Le projet passe sur Antigravity... Et du coup l"IA a fais deux trois changements ( 100% du code vient de Gemini... Ainsi que la présentation :) ). Je test la V2 actuellement, pas encore tester les version sans HA.
 - Le 15/07/2024: Remise en marche des prévisions suite au changement de l'API et débug des titres des prévisions journaliére. Bref, la version 3.5 remarche!
