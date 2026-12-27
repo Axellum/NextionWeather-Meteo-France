@@ -3,9 +3,9 @@
   id: nextion_meteo35_updater
   trigger:
     - platform: state
-      entity_id: weather.saint_vincent_de_tyrosse
+      entity_id: weather.paris
     - platform: state
-      entity_id: sensor.saint_vincent_de_tyrosse_next_rain # <--- ICI (Mise à jour immédiate de la pluie !)
+      entity_id: sensor.paris_next_rain # <--- ICI (Mise à jour immédiate de la pluie !)
     - platform: time_pattern
       minutes: "/15"
 
@@ -14,21 +14,21 @@
     - action: esphome.meteo35_maj_alerte_meteo_france
       data:
         minutes_prochaine_pluie: >-
-          {% if not has_value('sensor.saint_vincent_de_tyrosse_next_rain') %}
+          {% if not has_value('sensor.paris_next_rain') %}
             0
           {% else %}
-            {% set ts_event = states('sensor.saint_vincent_de_tyrosse_next_rain') | as_timestamp(default=0) %}
+            {% set ts_event = states('sensor.paris_next_rain') | as_timestamp(default=0) %}
             {% set ts_delta = ((ts_event - now().timestamp()) / 60) | int(0) %}
             {{ ts_delta if ts_delta > 0 else 0 }}
           {% endif %}
-        globale: "{{ states('sensor.40_weather_alert') }}"
-        vent: "{{ state_attr('sensor.40_weather_alert', 'Vent violent') | default('Vert', true) }}"
-        inondation: "{{ state_attr('sensor.40_weather_alert', 'Inondation') | default('Vert', true) }}"
-        orages: "{{ state_attr('sensor.40_weather_alert', 'Orages') | default('Vert', true) }}"
-        pluie_inondation: "{{ state_attr('sensor.40_weather_alert', 'Pluie-inondation') | default('Vert', true) }}"
-        neige_verglas: "{{ state_attr('sensor.40_weather_alert', 'Neige-verglas') | default('Vert', true) }}"
-        grand_froid: "{{ state_attr('sensor.40_weather_alert', 'Grand-froid') | default('Vert', true) }}"
-        vagues_submersion: "{{ state_attr('sensor.40_weather_alert', 'Vagues-submersion') | default('Vert', true) }}"
+        globale: "{{ states('sensor.75_weather_alert') }}"
+        vent: "{{ state_attr('sensor.75_weather_alert', 'Vent violent') | default('Vert', true) }}"
+        inondation: "{{ state_attr('sensor.75_weather_alert', 'Inondation') | default('Vert', true) }}"
+        orages: "{{ state_attr('sensor.75_weather_alert', 'Orages') | default('Vert', true) }}"
+        pluie_inondation: "{{ state_attr('sensor.75_weather_alert', 'Pluie-inondation') | default('Vert', true) }}"
+        neige_verglas: "{{ state_attr('sensor.75_weather_alert', 'Neige-verglas') | default('Vert', true) }}"
+        grand_froid: "{{ state_attr('sensor.75_weather_alert', 'Grand-froid') | default('Vert', true) }}"
+        vagues_submersion: "{{ state_attr('sensor.75_weather_alert', 'Vagues-submersion') | default('Vert', true) }}"
 
     # ------ 2. Pluie dans l'heure (12 périodes de 5min) ------
     - repeat:
@@ -38,7 +38,7 @@
             data:
               index_5mn: "{{ repeat.index - 1 }}"
               intensite: >
-                {% set fc = state_attr('sensor.saint_vincent_de_tyrosse_next_rain', '1_hour_forecast') %}
+                {% set fc = state_attr('sensor.paris_next_rain', '1_hour_forecast') %}
                 {{ fc.get(((repeat.index - 1) * 5) ~ ' min', 'Inconnu') if fc is not none else 'Inconnu' }}
 
     # ------ 3. Prévisions Journalières ------
@@ -46,7 +46,7 @@
       data:
         type: daily
       target:
-        entity_id: weather.saint_vincent_de_tyrosse
+        entity_id: weather.paris
       response_variable: daily_var
     - repeat:
         count: 9
@@ -55,13 +55,13 @@
             data:
               jour: "{{ repeat.index - 1 }}"
               condition: >
-                {% set fcasts = daily_var['weather.saint_vincent_de_tyrosse'].forecast %}
+                {% set fcasts = daily_var['weather.paris'].forecast %}
                 {{ fcasts[repeat.index - 1].condition | default('unknown') if (repeat.index - 1) < fcasts|length else 'unknown' }}
               tmin: >
-                {% set fcasts = daily_var['weather.saint_vincent_de_tyrosse'].forecast %}
+                {% set fcasts = daily_var['weather.paris'].forecast %}
                 {{ fcasts[repeat.index - 1].templow | float(0) if (repeat.index - 1) < fcasts|length else 0 }}
               tmax: >
-                {% set fcasts = daily_var['weather.saint_vincent_de_tyrosse'].forecast %}
+                {% set fcasts = daily_var['weather.paris'].forecast %}
                 {{ fcasts[repeat.index - 1].temperature | float(0) if (repeat.index - 1) < fcasts|length else 0 }}
 
     # ------ 4. Prévisions Horaires ------
@@ -69,7 +69,7 @@
       data:
         type: hourly
       target:
-        entity_id: weather.saint_vincent_de_tyrosse
+        entity_id: weather.paris
       response_variable: hourly_var
     - repeat:
         count: 8
@@ -78,7 +78,7 @@
             data:
               heure_index: "{{ repeat.index }}"
               heure_texte: >
-                {% set fcasts = hourly_var['weather.saint_vincent_de_tyrosse'].forecast %}
+                {% set fcasts = hourly_var['weather.paris'].forecast %}
                 {% if repeat.index < fcasts|length %}
                   {% set dt = fcasts[repeat.index].datetime | as_datetime %}
                   {{ dt.strftime('%H:00') if dt else '00:00' }}
@@ -86,11 +86,11 @@
                   00:00
                 {% endif %}
               condition: >
-                {% set fcasts = hourly_var['weather.saint_vincent_de_tyrosse'].forecast %}
+                {% set fcasts = hourly_var['weather.paris'].forecast %}
                 {{ fcasts[repeat.index].condition | default('unknown') if repeat.index < fcasts|length else 'unknown' }}
               temp: >
-                {% set fcasts = hourly_var['weather.saint_vincent_de_tyrosse'].forecast %}
+                {% set fcasts = hourly_var['weather.paris'].forecast %}
                 {{ fcasts[repeat.index].temperature | float(0) if repeat.index < fcasts|length else 0 }}
               pluvio: >
-                {% set fcasts = hourly_var['weather.saint_vincent_de_tyrosse'].forecast %}
+                {% set fcasts = hourly_var['weather.paris'].forecast %}
                 {{ fcasts[repeat.index].precipitation | float(0) if repeat.index < fcasts|length else 0 }}

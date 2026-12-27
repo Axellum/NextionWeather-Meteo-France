@@ -369,7 +369,7 @@ display:
   - platform: nextion
     id: teplomer
     update_interval: 8s
-    tft_url: http://192.168.0.16:8123/local/nextion/nextion.tft
+    tft_url: http://homeassistant.local:8123/local/nextion/nextion.tft
     lambda: |-
             auto time = id(sntp_time).now();
                 it.set_component_text_printf("t3",id(titre_jour_meteo_1).state.c_str());

@@ -25,13 +25,13 @@
 const char* ssid     = "TON_WIFI_SSID";
 const char* password = "TON_WIFI_PASSWORD";
 
-// Coordonnées GPS (Ex: Saint-Vincent-de-Tyrosse) 43.67348942494301, -1.284455246593643
-const String LATITUDE  = "43.67348942494301";
-const String LONGITUDE = "-1.284455246593643";
-const String DEPARTEMENT = "40"; // Code département pour les vigilances
+// Coordonnées GPS (Ex: Paris)
+const String LATITUDE  = "48.85";
+const String LONGITUDE = "2.35";
+const String DEPARTEMENT = "75"; // Code département pour les vigilances
 
 // Api Météo France Mobile
-const String MF_TOKEN = "__Wj7dVSTjV9YGu1guveLyDq0g7S7TfTjaHBTPTpO0kj8__";
+const String MF_TOKEN = "VOTRE_JETON";
 const String urlForecast = "https://webservice.meteofrance.com/v1/forecast?lat=" + LATITUDE + "&lon=" + LONGITUDE + "&lang=fr";
 const String urlRain     = "https://webservice.meteofrance.com/rain?lat=" + LATITUDE + "&lon=" + LONGITUDE + "&lang=fr";
 const String urlWarning  = "https://webservice.meteofrance.com/v3/warning/currentphenomenons?domain=" + DEPARTEMENT + "&depth=0";

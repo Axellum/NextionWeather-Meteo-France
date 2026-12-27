@@ -22,9 +22,9 @@
 const char* ssid     = "TON_WIFI_SSID";
 const char* password = "TON_WIFI_PASSWORD";
 
-// Coordonnées GPS (Ex: Saint-Vincent-de-Tyrosse)
-const String LATITUDE  = "43.66";
-const String LONGITUDE = "-1.30";
+// Coordonnées GPS (Ex: Paris)
+const String LATITUDE  = "48.85";
+const String LONGITUDE = "2.35";
 
 // URL de l'API Open-Meteo (Gratuite, sans clé d'API, intégre les modèles Arome/Arpege de Météo-France)
 const String apiUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + LATITUDE + 
