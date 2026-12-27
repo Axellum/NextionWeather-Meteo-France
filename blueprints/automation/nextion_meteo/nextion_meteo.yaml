@@ -52,8 +52,8 @@ blueprint:
         alertes:
           name: Vigilance du département (facultatif)
           description: >-
-            Météo-France : capteur « Alerte météo » (« Weather alert » sur une installation
-            d'avant Home Assistant 2026.12). Vigie : capteur « Vigilance météo ».
+            Météo-France : capteur « Alerte météo » (« Weather alert » en anglais et avant
+            Home Assistant 2026.12). Vigie : capteur « Vigilance météo ».
           default: []
           selector:
             entity:
@@ -66,8 +66,8 @@ blueprint:
         prochaine_pluie:
           name: Pluie dans l'heure (facultatif)
           description: >-
-            Météo-France : capteur « Prochaine pluie » (« Next rain » sur une installation
-            d'avant Home Assistant 2026.12). Vigie : capteur « Prochaine pluie ».
+            Météo-France : capteur « Prochaine pluie » (« Next rain » en anglais et avant
+            Home Assistant 2026.12). Vigie : capteur « Prochaine pluie ».
           default: []
           selector:
             entity:
@@ -105,7 +105,7 @@ blueprint:
                 - domain: sensor
         indice_uv:
           name: Indice UV
-          description: Laissé vide, c'est celui de l'entité météo, si elle le donne (Vigie le donne).
+          description: Inutile avec Vigie, dont l'entité météo donne déjà l'indice UV.
           default: []
           selector:
             entity:
@@ -190,7 +190,9 @@ actions:
       gel: "{{ states(proba_gel) | float(-1) if proba_gel else -1 }}"
       neige: "{{ states(proba_neige) | float(-1) if proba_neige else -1 }}"
       pluie: "{{ states(proba_pluie) | float(-1) if proba_pluie else -1 }}"
-      uv: "{{ (states(indice_uv) if indice_uv else state_attr(meteo, 'uv_index')) | float(-1) }}"
+      uv: >-
+        {{ (states(indice_uv) if indice_uv
+            else state_attr(meteo, 'uv_index') if meteo in integration_entities('vigie') else none) | float(-1) }}
 
   # Vigilance et minutes avant la prochaine pluie. L'écran ne connaît que Vert,
   # Jaune, Orange et Rouge : ce sont les états de Météo-France avant Home

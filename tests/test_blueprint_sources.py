@@ -96,12 +96,22 @@ def test_condition_inconnue(nom: str) -> None:
 
 
 def test_indice_uv() -> None:
-    """Le capteur choisi d'abord, sinon l'attribut de l'entité météo (Vigie), sinon -1."""
+    """Le capteur choisi d'abord, sinon l'entité météo de Vigie, sinon -1 (icône inchangée)."""
     modele = actions("maj_actuel")["uv"]
     uv = {METEO: {"uv_index": 6.5}}
-    assert float(rendre(modele, {"sensor.uv": "3"}, uv, meteo=METEO, indice_uv="sensor.uv")) == 3
-    assert float(rendre(modele, {}, uv, meteo=METEO, indice_uv=[])) == 6.5
-    assert float(rendre(modele, {}, {}, meteo=METEO, indice_uv=[])) == -1
+
+    def lu(etats, attributs, capteur, integration):
+        entites = {integration: [METEO]}
+        return float(
+            rendre(modele, etats, attributs, meteo=METEO, indice_uv=capteur,
+                   integration_entities=lambda nom: entites.get(nom, []))
+        )  # fmt: skip
+
+    assert lu({"sensor.uv": "3"}, uv, "sensor.uv", "vigie") == 3
+    assert lu({}, uv, [], "vigie") == 6.5
+    assert lu({}, {}, [], "vigie") == -1
+    # Météo-France ne donne l'indice que par moments : l'icône resterait figée
+    assert lu({}, uv, [], "meteo_france") == -1
 
 
 @pytest.mark.parametrize("entree", ["alertes", "prochaine_pluie"])

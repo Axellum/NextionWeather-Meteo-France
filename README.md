@@ -61,7 +61,7 @@ L'écran a été fait pour l'intégration **Météo-France**, qui reste le choix
 | Indice UV | capteur à choisir | rien à choisir, il est lu dans l'entité météo |
 | Risques de gel, de neige, de pluie | capteurs à choisir | pas de capteur, les icônes ne changent pas |
 
-Ce que Vigie apporte ici : un point précis sur la carte au lieu d'une ville, et des données hors de France métropolitaine (la pluie dans l'heure y vient d'un modèle, pas d'un radar).
+Ce que Vigie apporte ici : un point précis sur la carte au lieu d'une ville, et des données hors de France métropolitaine. À l'étranger, la pluie dans l'heure vient d'un modèle, pas d'un radar. Outre-mer, elle n'est pas donnée : l'écran reste alors comme par temps sec, même s'il pleut.
 
 Ses limites : c'est un projet personnel, sur mon serveur personnel, partagé au cas où. Il peut être lent, en panne ou s'arrêter un jour, et ce n'est pas un service d'alerte officiel. Dans le doute, prenez Météo-France.
 
