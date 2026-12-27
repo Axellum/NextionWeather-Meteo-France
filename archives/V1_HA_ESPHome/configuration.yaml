@@ -21,7 +21,7 @@ template:
   #########################################          #Prevition nextion jour recuperation des infos dans Prevision_Meteo_Nextion_J
   - trigger:
       - platform: state
-        entity_id: weather.saint_vincent_de_tyrosse
+        entity_id: weather.paris
       - platform: homeassistant
         event: start
     action:
@@ -29,18 +29,18 @@ template:
         data:
           type: daily
         target:
-          entity_id: weather.saint_vincent_de_tyrosse
+          entity_id: weather.paris
         response_variable: daily_var
     sensor:
       - name: Prevision_Meteo_Nextion_J
         unique_id: nextion_weather_forcast_daily
-        state: "{{ daily_var['weather.saint_vincent_de_tyrosse'].forecast[0].condition }}"
+        state: "{{ daily_var['weather.paris'].forecast[0].condition }}"
         attributes:
-          forecast: "{{ daily_var['weather.saint_vincent_de_tyrosse'].forecast }}"
+          forecast: "{{ daily_var['weather.paris'].forecast }}"
   #################################          #Prevition nextion heure recuperation des infos dans Prevision_Meteo_Nextion_H
   - trigger:
       - platform: state
-        entity_id: weather.saint_vincent_de_tyrosse
+        entity_id: weather.paris
       - platform: homeassistant
         event: start
     action:
@@ -48,14 +48,14 @@ template:
         data:
           type: hourly
         target:
-          entity_id: weather.saint_vincent_de_tyrosse
+          entity_id: weather.paris
         response_variable: hourly_var
     sensor:
       - name: Prevision_Meteo_Nextion_H
         unique_id: nextion_weather_forcast_hourly
-        state: "{{ hourly_var['weather.saint_vincent_de_tyrosse'].forecast[0].condition }}"
+        state: "{{ hourly_var['weather.paris'].forecast[0].condition }}"
         attributes:
-          forecast: "{{ hourly_var['weather.saint_vincent_de_tyrosse'].forecast }}"
+          forecast: "{{ hourly_var['weather.paris'].forecast }}"
 
-# --------------- Partie sensor----------------------------------------------------------------     (states['sensor.saint_vincent_de_tyrosse_next_rain'].attributes['1_hour_forecast']['0 min'] == 'Pluie modérée')
+# --------------- Partie sensor----------------------------------------------------------------     (states['sensor.paris_next_rain'].attributes['1_hour_forecast']['0 min'] == 'Pluie modérée')
 sensor:
